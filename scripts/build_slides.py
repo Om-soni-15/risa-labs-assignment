@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from core import db, metrics as m  # noqa: E402
 
-AUTHOR = "Your Name"   # <-- set your name here (required on slide 1)
+AUTHOR = "Soni Om Bhaveshkumar"
 AFFIL = "IIT BHU"
 
 ROOT = db.ROOT
