@@ -116,3 +116,44 @@ def test_bad_model_name_format_falls_back(tmp_path):
     cp.run_turn(client, "my weird model", [], "Which campaign is worst? Create a task.", tb)
     assert tb.model_used == "gemini-3.8-flash"
     assert cp.list_generate_models(client)[0] == "gemini-3.9-flash-preview"  # newest first, all listed
+
+
+def _tb(tmp_path):
+    path = tmp_path / "t.db"
+    db.build_db(db_path=path)
+    return cp.ToolBox(db.connect(path), path, "2025-04-20")
+
+
+def test_deadline_stops_and_rolls_back(tmp_path):
+    tb, hist = _tb(tmp_path), []
+    client = type("C", (), {"models": ScriptedModels()})()
+    ans, _ = cp.run_turn(client, "gemini-3.5-flash", hist, "Which campaign is worst? Create a task.", tb, deadline_s=0)
+    assert "longer than" in ans and hist == []          # stopped, and no half-finished turn left in history
+
+
+def test_error_rolls_back_history(tmp_path):
+    class Boom:
+        class models:
+            @staticmethod
+            def generate_content(model, contents, config):
+                raise RuntimeError("503 UNAVAILABLE")
+    tb, hist = _tb(tmp_path), []
+    try:
+        cp.run_turn(Boom(), "gemini-3.5-flash", hist, "hi", tb)
+    except RuntimeError:
+        pass
+    assert hist == []
+
+
+def test_progress_and_low_thinking(tmp_path):
+    seen, msgs = {}, []
+
+    class Spy(ScriptedModels):
+        def generate_content(self, model, contents, config):
+            seen["thinking"] = config.thinking_config
+            return super().generate_content(model, contents, config)
+    tb = _tb(tmp_path)
+    client = type("C", (), {"models": Spy()})()
+    cp.run_turn(client, "gemini-3.5-flash", [], "Which campaign is worst? Create a task.", tb, on_progress=msgs.append)
+    assert str(seen["thinking"].thinking_level).endswith("LOW")
+    assert any("Running get_campaign_metrics" in m_ for m_ in msgs) and msgs[-1].startswith("Done in")

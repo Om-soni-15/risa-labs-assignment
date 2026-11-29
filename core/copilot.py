@@ -28,7 +28,9 @@ _LOADED_MTIME = os.path.getmtime(__file__)  # lets app.py detect a stale in-memo
 
 DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
 _SKIP = ("lite", "preview", "exp", "tts", "image", "live", "audio", "embedding", "thinking")
-MAX_STEPS = 10
+MAX_STEPS = 8            # model <-> tool round trips per question
+CALL_TIMEOUT_S = 60      # one Gemini request
+TURN_DEADLINE_S = 150    # a whole answer, including tool calls
 
 
 # ------------------------------------------------------------------ JSON helpers
@@ -363,9 +365,30 @@ def _gemini_tools():
         types.FunctionDeclaration(name=n, description=d, parameters=schema(p, r)) for n, d, p, r in TOOL_SPECS])]
 
 
-def make_client(api_key: str | None):
+def make_client(api_key: str | None, timeout_s: int = CALL_TIMEOUT_S):
+    """Gemini client with a per-request timeout and at most one quick retry on overload, so a stalled request
+    can never hang the UI."""
     from google import genai
-    return genai.Client(api_key=api_key)
+    from google.genai import types
+    try:
+        opts = types.HttpOptions(timeout=int(timeout_s * 1000), retry_options=types.HttpRetryOptions(
+            attempts=2, initial_delay=2, max_delay=6, http_status_codes=[500, 502, 503, 504]))
+        return genai.Client(api_key=api_key, http_options=opts)
+    except Exception:  # noqa: BLE001  (older SDKs without these options)
+        return genai.Client(api_key=api_key)
+
+
+def _thinking(types, model: str):
+    """Keep reasoning short: Gemini 3+ defaults to long 'thinking' per call, which makes a multi-step tool loop
+    take minutes. Low effort is plenty because the numbers come from tools."""
+    try:
+        if _version(model) >= (3, 0):
+            return types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW)
+        if _version(model) >= (2, 5):
+            return types.ThinkingConfig(thinking_budget=512)
+    except Exception:  # noqa: BLE001
+        pass
+    return None
 
 
 def _version(name: str) -> tuple:
@@ -425,44 +448,90 @@ def _is_model_not_found(e: Exception) -> bool:
     return "INVALID_ARGUMENT" in s and ("model name" in low or ".model" in low)
 
 
-def run_turn(client, model: str, history: list, user_text: str, tb: ToolBox) -> tuple[str, list]:
+def run_turn(client, model: str, history: list, user_text: str, tb: ToolBox, on_progress=None,
+             deadline_s: float = TURN_DEADLINE_S) -> tuple[str, list]:
     """Append user_text to history, run the tool loop, return (answer_text, tool_trace_for_this_turn).
-    If the requested model is retired/unavailable, switches once to the newest available flash model and
-    records it in tb.model_used."""
+
+    - Every request has a timeout (see make_client) and the whole answer has a deadline.
+    - If the requested model is retired/unknown/badly named, switches once to the newest available Flash model
+      (recorded in tb.model_used).
+    - on_progress(str) is called before each model call and each tool call so the UI can show what is happening.
+    - If the turn fails or times out, history is rolled back so the next question starts from a clean state.
+    """
+    import time
     from google.genai import types
-    cfg = dict(system_instruction=system_prompt(tb.asof, tb.assumptions), tools=_gemini_tools(),
-               automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True))
-    model = normalize_model_name(model)
-    if _version(model) < (3, 0):
-        cfg["temperature"] = 0.2  # Gemini 3+ models are tuned for their default temperature
-    config = types.GenerateContentConfig(**cfg)
-    history.append(types.Content(role="user", parts=[types.Part.from_text(text=user_text)]))
+    say = on_progress or (lambda _msg: None)
+    t0 = time.monotonic()
+    h0 = len(history)
     start = len(tb.trace)
-    tb.model_used = model
-    for _ in range(MAX_STEPS):
+
+    def build_config(mdl, thinking=True):
+        cfg = dict(system_instruction=system_prompt(tb.asof, tb.assumptions), tools=_gemini_tools(),
+                   automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True))
+        if _version(mdl) < (3, 0):
+            cfg["temperature"] = 0.2  # Gemini 3+ models are tuned for their default temperature
+        th = _thinking(types, mdl) if thinking else None
+        if th is not None:
+            cfg["thinking_config"] = th
+        return types.GenerateContentConfig(**cfg)
+
+    tb.model_used = normalize_model_name(model)
+    use_thinking = True
+    config = build_config(tb.model_used)
+    history.append(types.Content(role="user", parts=[types.Part.from_text(text=user_text)]))
+
+    def call(step):
+        nonlocal config, use_thinking
+        say(f"Step {step}: asking {tb.model_used}…")
         try:
-            resp = client.models.generate_content(model=tb.model_used, contents=history, config=config)
+            return client.models.generate_content(model=tb.model_used, contents=history, config=config)
         except Exception as e:  # noqa: BLE001
+            msg = str(e).lower()
+            if use_thinking and "thinking" in msg and "invalid_argument" in msg:
+                use_thinking, config = False, build_config(tb.model_used, thinking=False)  # model rejects the setting
+                return client.models.generate_content(model=tb.model_used, contents=history, config=config)
             if not _is_model_not_found(e):
                 raise
+            say(f"Model {tb.model_used} unavailable; finding one this key can use…")
             alt = pick_available_model(client)
             if not alt or alt == tb.model_used:
                 raise
             tb.model_used = alt
-            if _version(alt) >= (3, 0):
-                config = types.GenerateContentConfig(**{k: v for k, v in cfg.items() if k != "temperature"})
-            resp = client.models.generate_content(model=alt, contents=history, config=config)
-        cand = resp.candidates[0] if resp.candidates else None
-        if cand is None or cand.content is None:
-            return "The model returned no answer (possibly blocked). Please rephrase.", tb.trace[start:]
-        history.append(cand.content)
-        calls = resp.function_calls or []
-        if not calls:
-            return (resp.text or "").strip() or "(no text returned)", tb.trace[start:]
-        parts = [types.Part.from_function_response(name=c.name, response={"result": tb.call(c.name, dict(c.args or {}))})
-                 for c in calls]
-        history.append(types.Content(role="user", parts=parts))
-    return "I hit the tool-call limit for one question. Try narrowing the question.", tb.trace[start:]
+            config = build_config(alt, thinking=use_thinking)
+            say(f"Step {step}: asking {alt}…")
+            return client.models.generate_content(model=alt, contents=history, config=config)
+
+    try:
+        for step in range(1, MAX_STEPS + 1):
+            if time.monotonic() - t0 > deadline_s:
+                del history[h0:]
+                return (f"⏱️ This question took longer than {int(deadline_s)} s, so I stopped. Try a narrower question "
+                        "(one campaign or one date), or ask again in a minute if Gemini is busy."), tb.trace[start:]
+            resp = call(step)
+            cand = resp.candidates[0] if resp.candidates else None
+            if cand is None or cand.content is None:
+                del history[h0:]
+                reason = getattr(cand, "finish_reason", None) if cand else getattr(resp, "prompt_feedback", None)
+                return f"The model returned no answer ({reason or 'empty response'}). Please rephrase.", tb.trace[start:]
+            history.append(cand.content)
+            calls = resp.function_calls or []
+            if not calls:
+                text = (resp.text or "").strip()
+                if not text:
+                    del history[h0:]
+                    return "The model finished without writing an answer. Please ask again.", tb.trace[start:]
+                say(f"Done in {time.monotonic() - t0:.0f} s.")
+                return text, tb.trace[start:]
+            parts = []
+            for c in calls:
+                say(f"Running {c.name}…")
+                parts.append(types.Part.from_function_response(name=c.name, response={"result": tb.call(c.name, dict(c.args or {}))}))
+            history.append(types.Content(role="user", parts=parts))
+        del history[h0:]
+        return "I hit the tool-call limit for one question. Try narrowing the question.", tb.trace[start:]
+    except Exception:
+        del history[h0:]   # keep the conversation consistent for the next question
+        raise
 
 
 def note_to_history(history: list, text: str) -> None:

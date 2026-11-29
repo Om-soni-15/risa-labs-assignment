@@ -622,6 +622,10 @@ def explain_model_error(e: Exception) -> str:
     if "PERMISSION_DENIED" in msg or "SERVICE_DISABLED" in msg:
         return ("⚠️ **The key is valid but not allowed to use the Gemini API.** Enable the Generative Language API for "
                 "the key's Google Cloud project, or create a fresh key in Google AI Studio.")
+    low = msg.lower()
+    if "timed out" in low or "timeout" in low or "deadline_exceeded" in low:
+        return ("⏱️ **Gemini didn't respond in time** (60 s per request). It is usually busy on the free tier; "
+                "ask again in a minute, or switch to another model under ⚙️ Model settings (🔌 Test key lists them).")
     if "RESOURCE_EXHAUSTED" in msg or "429" in msg:
         return "⚠️ **Gemini rate limit / free-tier quota reached.** Wait a minute and retry, or switch to another model."
     if "model name format" in msg.lower():
@@ -732,18 +736,22 @@ def page_copilot(asof, assumptions):
         with st.chat_message("user"):
             st.markdown(prompt)
         with st.chat_message("assistant"):
-            with st.spinner("Analysing live data…"):
-                try:
-                    client = cp.make_client(key)
-                    answer, trace = cp.run_turn(client, gemini_model(), ss.gem_history, prompt, tb)
-                    if getattr(tb, "model_used", None) and tb.model_used != gemini_model():
-                        answer += f"\n\n_(Model `{gemini_model()}` is unavailable for this key; switched to `{tb.model_used}`.)_"
-                        ss.gemini_model = tb.model_used
-                except Exception as e:  # noqa: BLE001
-                    answer, trace = explain_model_error(e), []
-                    ss.key_error = "API_KEY" in str(e) or "PERMISSION_DENIED" in str(e)
-                    if ss.gem_history and getattr(ss.gem_history[-1], "role", "") == "user":
-                        ss.gem_history.pop()
+            status = st.status("Analysing live data…", expanded=True)
+
+            def progress(msg):
+                status.update(label=msg)
+                status.write(msg)
+            try:
+                client = cp.make_client(key)
+                answer, trace = cp.run_turn(client, gemini_model(), ss.gem_history, prompt, tb, on_progress=progress)
+                if getattr(tb, "model_used", None) and tb.model_used != gemini_model():
+                    answer += f"\n\n_(Model `{gemini_model()}` is unavailable for this key; switched to `{tb.model_used}`.)_"
+                    ss.gemini_model = tb.model_used
+                status.update(label="Done", state="complete", expanded=False)
+            except Exception as e:  # noqa: BLE001
+                answer, trace = explain_model_error(e), []
+                ss.key_error = "API_KEY" in str(e) or "PERMISSION_DENIED" in str(e)
+                status.update(label="Failed", state="error", expanded=False)
         ss.chat.append({"role": "assistant", "content": answer, "trace": trace})
         st.rerun()
 
