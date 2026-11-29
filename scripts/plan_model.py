@@ -186,7 +186,7 @@ def run():
          f"Addressable (×{ADDRESSABLE_SHARE}): {result['market']['addressable_students_est']:,}.", ""]
     for name, s in result["scenarios"].items():
         L += [f"## {name.title()} — {s['budget_note']}", "",
-              "| Channel | 2025 spend | 2026 spend | Scale | People | Registered | Confirmed | Show | Attended | ₹/visitor |",
+              "| Channel | 2025 spend | Next-edition spend | Scale | People | Registered | Confirmed | Show | Attended | ₹/visitor |",
               "|---|---|---|---|---|---|---|---|---|---|"]
         for r in s["channels"]:
             L.append(f"| {r['campaign']} | {r.get('spend_2025', '–')} | {r['spend']} | {r.get('scale', '–')} | {r['people']} | "

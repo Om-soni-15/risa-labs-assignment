@@ -6,7 +6,7 @@ Estimated Bengaluru Urban students: 608,310 (1,106 colleges × Karnataka avg 550
 
 ## Base — ₹3.0L approved budget (same as 2025), reallocated
 
-| Channel | 2025 spend | 2026 spend | Scale | People | Registered | Confirmed | Show | Attended | ₹/visitor |
+| Channel | 2025 spend | Next-edition spend | Scale | People | Registered | Confirmed | Show | Attended | ₹/visitor |
 |---|---|---|---|---|---|---|---|---|---|
 | Campus Ambassadors | 42000 | 55000 | 1.31 | 719 | 623 | 575 | 0.812 | 467 | 118 |
 | Paid Social | 93000 | 30000 | 0.32 | 310 | 219 | 187 | 0.586 | 110 | 274 |
@@ -24,7 +24,7 @@ Bridge from 2025 (2,050 visitors): 1. Club & community partnerships +350 (₹+59
 
 ## Stretch — ₹3.0L + ₹1.2L sponsor co-funded activation budget
 
-| Channel | 2025 spend | 2026 spend | Scale | People | Registered | Confirmed | Show | Attended | ₹/visitor |
+| Channel | 2025 spend | Next-edition spend | Scale | People | Registered | Confirmed | Show | Attended | ₹/visitor |
 |---|---|---|---|---|---|---|---|---|---|
 | Campus Ambassadors | 42000 | 70000 | 1.67 | 833 | 722 | 667 | 0.863 | 575 | 122 |
 | Paid Social | 93000 | 30000 | 0.32 | 310 | 219 | 187 | 0.636 | 119 | 252 |
