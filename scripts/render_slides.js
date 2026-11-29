@@ -1,4 +1,4 @@
-// Render docs/slides.html to docs/Growth_Strategy.pdf (+ PNG previews in docs/preview/).
+// Render docs/slides.html to docs/Growth_Strategy_generated.pdf (the submitted docs/Growth_Strategy.pdf was edited by hand in PowerPoint) (+ PNG previews in docs/preview/).
 // Usage: node scripts/render_slides.js   (requires Playwright + Chromium)
 const { chromium } = require('playwright');
 const path = require('path');
@@ -26,8 +26,8 @@ const fs = require('fs');
   }));
   console.log(report.join('\n'));
 
-  await page.pdf({ path: path.join(root, 'docs', 'Growth_Strategy.pdf'), width: '1600px', height: '900px', printBackground: true });
-  const out = path.join(root, 'docs', 'preview');
+  await page.pdf({ path: path.join(root, 'docs', 'Growth_Strategy_generated.pdf'), width: '1600px', height: '900px', printBackground: true });
+  const out = path.join(root, 'docs', 'preview_generated');
   fs.mkdirSync(out, { recursive: true });
   const slides = await page.$$('section.slide');
   for (let i = 0; i < slides.length; i++) {
