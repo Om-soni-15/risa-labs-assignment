@@ -397,6 +397,8 @@ attendee post-event, or cost per confirmed ÷ assumed show rate pre-event; cuts 
 ### 9.4 Robustness
 - If the configured model is retired (Google retired `gemini-2.5-flash` for new keys during this build), the copilot
   lists the models the key can use and switches to the newest stable Flash model, noting the switch in the answer.
+- Every Gemini request has a 60 s timeout and each answer a 150 s deadline; Gemini 3+ models run with low thinking
+  effort (numbers come from tools, not reasoning), and a live status panel shows each model call and tool call.
 - Key diagnostics in ⚙️ Model settings: key source and masked preview, **Test key** button, plain-language errors
   for invalid keys, disabled API, quota and missing models.
 
@@ -451,6 +453,9 @@ python -m pytest -q tests
 | `test_edit_flows_through` | a new spend row changes spend only from its date onward |
 | `test_copilot_turn_and_confirm_direct` | tool loop → drafted task → confirm → saved → follow-up sees it (scripted stand-in model) |
 | `test_retired_model_falls_back` | retired model 404 → switches to newest stable Flash model and completes the workflow |
+| `test_model_name_normalisation`, `test_bad_model_name_format_falls_back` | display names like "Gemini 3.5 Flash" become model ids; a badly formatted id falls back to an available model |
+| `test_deadline_stops_and_rolls_back`, `test_error_rolls_back_history` | a slow or failed answer stops cleanly and leaves the conversation consistent for the next question |
+| `test_progress_and_low_thinking` | live progress messages are emitted; Gemini 3+ models run with low thinking effort |
 
 Manual/browser checks (Playwright): every page renders without exceptions; saving tasks with no changes writes
 nothing; edits and recommendation-to-task flow update analytics; the copilot confirm workflow works in the real UI
