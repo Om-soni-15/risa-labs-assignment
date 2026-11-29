@@ -22,7 +22,7 @@ pip install -r requirements.txt
 ```
 
 ```bash
-export GEMINI_API_KEY=your-key   # free key from https://aistudio.google.com/apikey (optional: GEMINI_MODEL, default gemini-2.5-flash)
+export GEMINI_API_KEY=your-key   # free key from https://aistudio.google.com/apikey (optional: GEMINI_MODEL, default gemini-3.8-flash; if a model is retired the copilot auto-switches to the newest available Flash model)
 ```
 
 ```bash
@@ -36,7 +36,7 @@ Rebuild it any time with `python -m core.db` or the **Reset to original data** b
 
 1. Push this folder to a GitHub repo.
 2. On share.streamlit.io → *New app* → pick the repo, main file `app.py`.
-3. *Advanced settings → Secrets*: `GEMINI_API_KEY = "..."` (optionally `GEMINI_MODEL = "gemini-2.5-flash"`).
+3. *Advanced settings → Secrets*: `GEMINI_API_KEY = "..."` (optionally `GEMINI_MODEL = "gemini-3.8-flash"`).
 
 Reviewers can also paste their own key in **AI Copilot → Model settings** (kept in the browser session only).
 

@@ -561,15 +561,56 @@ SUGGESTED = [
 ]
 
 
-def gemini_key():
-    k = st.session_state.get("user_gemini_key")
+def _clean_key(k):
+    """Strip whitespace and stray quotes that often sneak in when pasting into Secrets."""
+    if not k:
+        return None
+    k = str(k).strip().strip('"').strip("'").strip()
+    return k or None
+
+
+def gemini_key_with_source():
+    """Return (key, source). Session-pasted key wins, then Streamlit secrets, then environment."""
+    k = _clean_key(st.session_state.get("user_gemini_key"))
     if k:
-        return k
+        return k, "key pasted in this browser session"
     try:
-        k = st.secrets.get("GEMINI_API_KEY")
+        k = _clean_key(st.secrets.get("GEMINI_API_KEY"))
     except Exception:  # noqa: BLE001
         k = None
-    return k or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    if k:
+        return k, "Streamlit secret GEMINI_API_KEY"
+    for var in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
+        k = _clean_key(os.environ.get(var))
+        if k:
+            return k, f"environment variable {var}"
+    return None, None
+
+
+def gemini_key():
+    return gemini_key_with_source()[0]
+
+
+def mask_key(k):
+    return f"{k[:4]}…{k[-4:]} ({len(k)} chars)" if k and len(k) > 8 else "(too short)"
+
+
+def explain_model_error(e: Exception) -> str:
+    msg = str(e)
+    if "API_KEY_INVALID" in msg or "API key not valid" in msg:
+        return ("⚠️ **Google rejected the API key** (API_KEY_INVALID). Check under ⚙️ Model settings which key source is "
+                "in use. Then: (1) create a key at aistudio.google.com/apikey (Gemini keys start with `AIza` and are 39 "
+                "characters); (2) in Streamlit Secrets use exactly `GEMINI_API_KEY = \"AIza...\"` with no extra spaces; "
+                "(3) clear the session-key field if you typed something there; (4) reboot the app after editing Secrets.")
+    if "PERMISSION_DENIED" in msg or "SERVICE_DISABLED" in msg:
+        return ("⚠️ **The key is valid but not allowed to use the Gemini API.** Enable the Generative Language API for "
+                "the key's Google Cloud project, or create a fresh key in Google AI Studio.")
+    if "RESOURCE_EXHAUSTED" in msg or "429" in msg:
+        return "⚠️ **Gemini rate limit / free-tier quota reached.** Wait a minute and retry, or switch to another model."
+    if "NOT_FOUND" in msg and "model" in msg.lower():
+        return (f"⚠️ **Model `{gemini_model()}` was not found.** Change the model name under ⚙️ Model settings "
+                "(e.g. `gemini-3.8-flash`), or click 🔌 Test key to auto-pick an available model.")
+    return f"⚠️ Model call failed: `{type(e).__name__}: {msg[:400]}`"
 
 
 def gemini_model():
@@ -592,13 +633,34 @@ def page_copilot(asof, assumptions):
     tb: cp.ToolBox = ss.toolbox
     tb.con, tb.asof, tb.assumptions = con(), asof, assumptions
 
-    key = gemini_key()
-    with st.expander("⚙️ Model settings", expanded=not key):
+    key, source = gemini_key_with_source()
+    with st.expander("⚙️ Model settings", expanded=not key or ss.get("key_error", False)):
         ss.gemini_model = st.text_input("Gemini model", gemini_model())
-        if not key:
+        if key:
+            st.caption(f"Using key from **{source}**: `{mask_key(key)}`")
+            if not key.startswith("AIza"):
+                st.warning("This doesn't look like a Google AI Studio key (they start with `AIza`).")
+        else:
             st.warning("No Gemini API key configured. Add `GEMINI_API_KEY` to Streamlit secrets / environment, "
                        "or paste a key for this browser session (not stored).")
-        ss.user_gemini_key = st.text_input("Gemini API key (session only)", type="password", value=ss.get("user_gemini_key", ""))
+        ss.user_gemini_key = st.text_input("Gemini API key (session only, overrides Secrets)", type="password",
+                                           value=ss.get("user_gemini_key", ""))
+        if key and st.button("🔌 Test key"):
+            client = cp.make_client(key)
+            mdl = gemini_model()
+            try:
+                try:
+                    r = client.models.generate_content(model=mdl, contents="Reply with the word OK.")
+                except Exception as e:  # noqa: BLE001
+                    alt = cp.pick_available_model(client) if cp._is_model_not_found(e) else None
+                    if not alt:
+                        raise
+                    mdl, ss.gemini_model = alt, alt
+                    r = client.models.generate_content(model=mdl, contents="Reply with the word OK.")
+                st.success(f"Key works with `{mdl}`: {(r.text or '').strip()[:40]}")
+                ss.key_error = False
+            except Exception as e:  # noqa: BLE001
+                st.error(explain_model_error(e))
         if st.button("🧹 New conversation"):
             ss.chat, ss.gem_history, ss.toolbox = [], [], cp.ToolBox(con(), db.DB_PATH, asof, assumptions)
             st.rerun()
@@ -649,8 +711,12 @@ def page_copilot(asof, assumptions):
                 try:
                     client = cp.make_client(key)
                     answer, trace = cp.run_turn(client, gemini_model(), ss.gem_history, prompt, tb)
+                    if getattr(tb, "model_used", None) and tb.model_used != gemini_model():
+                        answer += f"\n\n_(Model `{gemini_model()}` is unavailable for this key; switched to `{tb.model_used}`.)_"
+                        ss.gemini_model = tb.model_used
                 except Exception as e:  # noqa: BLE001
-                    answer, trace = f"⚠️ Model call failed: `{type(e).__name__}: {str(e)[:400]}`", []
+                    answer, trace = explain_model_error(e), []
+                    ss.key_error = "API_KEY" in str(e) or "PERMISSION_DENIED" in str(e)
                     if ss.gem_history and getattr(ss.gem_history[-1], "role", "") == "user":
                         ss.gem_history.pop()
         ss.chat.append({"role": "assistant", "content": answer, "trace": trace})

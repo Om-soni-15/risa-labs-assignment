@@ -54,3 +54,37 @@ def test_copilot_turn_and_confirm_direct(tmp_path):
     cp.note_to_history(hist, f"User CONFIRMED proposal {pid}. Result: {res}")
     ans2, _ = cp.run_turn(client, "x", hist, "What tasks are open?", tb)
     assert "Fix Creator Partners" in ans2
+
+
+class RetiredModelClient:
+    """Rejects gemini-2.5-flash with a 404 and lists newer models, like the real API did."""
+
+    class _Models(ScriptedModels):
+        def generate_content(self, model, contents, config):
+            if model == "gemini-2.5-flash":
+                raise RuntimeError("404 NOT_FOUND. models/gemini-2.5-flash is no longer available to new users")
+            self.used = model
+            return super().generate_content(model, contents, config)
+
+        def list(self):
+            M = type("M", (), {})
+            out = []
+            for name, acts in [("models/gemini-3.8-flash", ["generateContent"]), ("models/gemini-3.8-flash-lite", ["generateContent"]),
+                               ("models/gemini-3.9-flash-preview", ["generateContent"]), ("models/gemini-3.8-pro", ["generateContent"]),
+                               ("models/text-embedding-005", ["embedContent"])]:
+                m_ = M(); m_.name, m_.supported_actions = name, acts; out.append(m_)
+            return out
+
+    def __init__(self):
+        self.models = self._Models()
+
+
+def test_retired_model_falls_back(tmp_path):
+    path = tmp_path / "t.db"
+    db.build_db(db_path=path)
+    tb = cp.ToolBox(db.connect(path), path, "2025-04-20")
+    client = RetiredModelClient()
+    assert cp.pick_available_model(client) == "gemini-3.8-flash"   # newest stable flash, skips lite/preview/pro
+    ans, trace = cp.run_turn(client, "gemini-2.5-flash", [], "Which campaign is worst? Create a task.", tb)
+    assert tb.model_used == "gemini-3.8-flash" and client.models.used == "gemini-3.8-flash"
+    assert [t["tool"] for t in trace] == ["get_campaign_metrics", "propose_task"]

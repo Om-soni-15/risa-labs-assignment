@@ -24,7 +24,8 @@ import pandas as pd
 
 from . import actions, db, metrics as m
 
-DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+_SKIP = ("lite", "preview", "exp", "tts", "image", "live", "audio", "embedding", "thinking")
 MAX_STEPS = 10
 
 
@@ -365,16 +366,63 @@ def make_client(api_key: str | None):
     return genai.Client(api_key=api_key)
 
 
+def _version(name: str) -> tuple:
+    import re
+    m_ = re.search(r"gemini-(\d+)(?:\.(\d+))?", name)
+    return (int(m_.group(1)), int(m_.group(2) or 0)) if m_ else (0, 0)
+
+
+def pick_available_model(client, preferred: str | None = None) -> str | None:
+    """Ask the API which models this key can call and pick the newest stable 'flash' model that supports
+    generateContent (preferring `preferred` if it is listed). Returns None if listing fails."""
+    try:
+        names = []
+        for mdl in client.models.list():
+            actions = getattr(mdl, "supported_actions", None) or []
+            if actions and "generateContent" not in actions:
+                continue
+            names.append(mdl.name.removeprefix("models/"))
+    except Exception:  # noqa: BLE001
+        return None
+    if preferred and preferred in names:
+        return preferred
+    flash = [n for n in names if "flash" in n]
+    stable = [n for n in flash if not any(x in n for x in _SKIP)]
+    pool = stable or flash or [n for n in names if n.startswith("gemini")]
+    return max(pool, key=_version) if pool else None
+
+
+def _is_model_not_found(e: Exception) -> bool:
+    s = str(e)
+    return ("NOT_FOUND" in s or "404" in s) and ("model" in s.lower())
+
+
 def run_turn(client, model: str, history: list, user_text: str, tb: ToolBox) -> tuple[str, list]:
-    """Append user_text to history, run the tool loop, return (answer_text, tool_trace_for_this_turn)."""
+    """Append user_text to history, run the tool loop, return (answer_text, tool_trace_for_this_turn).
+    If the requested model is retired/unavailable, switches once to the newest available flash model and
+    records it in tb.model_used."""
     from google.genai import types
-    config = types.GenerateContentConfig(
-        system_instruction=system_prompt(tb.asof, tb.assumptions), tools=_gemini_tools(), temperature=0.2,
-        automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True))
+    cfg = dict(system_instruction=system_prompt(tb.asof, tb.assumptions), tools=_gemini_tools(),
+               automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True))
+    if _version(model) < (3, 0):
+        cfg["temperature"] = 0.2  # Gemini 3+ models are tuned for their default temperature
+    config = types.GenerateContentConfig(**cfg)
     history.append(types.Content(role="user", parts=[types.Part.from_text(text=user_text)]))
     start = len(tb.trace)
+    tb.model_used = model
     for _ in range(MAX_STEPS):
-        resp = client.models.generate_content(model=model, contents=history, config=config)
+        try:
+            resp = client.models.generate_content(model=tb.model_used, contents=history, config=config)
+        except Exception as e:  # noqa: BLE001
+            if not _is_model_not_found(e):
+                raise
+            alt = pick_available_model(client)
+            if not alt or alt == tb.model_used:
+                raise
+            tb.model_used = alt
+            if _version(alt) >= (3, 0):
+                config = types.GenerateContentConfig(**{k: v for k, v in cfg.items() if k != "temperature"})
+            resp = client.models.generate_content(model=alt, contents=history, config=config)
         cand = resp.candidates[0] if resp.candidates else None
         if cand is None or cand.content is None:
             return "The model returned no answer (possibly blocked). Please rephrase.", tb.trace[start:]
