@@ -4,3 +4,4 @@ data/uploaded.xlsx
 __pycache__/
 .pytest_cache/
 *.pyc
+submission/
