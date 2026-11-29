@@ -6,7 +6,7 @@
 | Deliverable | Where |
 |---|---|
 | 3-slide strategy (PDF, plus editable PowerPoint) | [`docs/Growth_Strategy.pdf`](docs/Growth_Strategy.pdf) · [`docs/Growth_Strategy.pptx`](docs/Growth_Strategy.pptx) |
-| Working product (dashboard + campaign/task manager + AI copilot) | Live: _add your Streamlit Community Cloud URL here_ · code: `app.py`, `core/` |
+| Working product (dashboard + campaign/task manager + AI copilot) | Live: **https://risa-labs-assignment.streamlit.app/** · code: `app.py`, `core/` |
 | README (research, assumptions, calculations, framework, setup, tools, limitations) | this file |
 
 ---
