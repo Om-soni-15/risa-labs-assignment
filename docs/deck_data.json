@@ -1,0 +1,496 @@
+{
+  "author": "Soni Om Bhaveshkumar",
+  "affil": "IIT BHU",
+  "baseline": {
+    "visitors": 2050,
+    "registered": 2800,
+    "identified": 3625,
+    "confirmed": 2500,
+    "spend": 274000,
+    "cpv": 133.7,
+    "show_rate": 0.77,
+    "peak_hour_admissions": 400,
+    "peak_day_unique": 1430,
+    "peak_hour_share": 0.1951219512195122,
+    "peak_day_share": 0.697560975609756,
+    "walk_in_ratio": 0.06493506493506493
+  },
+  "market": {
+    "bengaluru_urban_colleges": 1106,
+    "karnataka_colleges": 4430,
+    "karnataka_enrolment": 2436540,
+    "free_event_median_no_show": 0.28,
+    "bengaluru_fest_benchmark_footfall": 10000,
+    "bengaluru_students_est": 608310,
+    "addressable_students_est": 212908
+  },
+  "sens": {
+    "base": 2361,
+    "base_k_0.6": 1986,
+    "base_show_minus_5pp": 2220,
+    "stretch": 3280,
+    "stretch_k_0.6": 2685,
+    "stretch_no_show_uplift": 3137,
+    "stretch_no_new_channel": 2802,
+    "same_budget_2025_mix": 2050
+  },
+  "base": {
+    "totals": {
+      "spend": 300000,
+      "people": 3426,
+      "registered": 2891,
+      "confirmed": 2638,
+      "attended": 2217,
+      "walk_ins": 144,
+      "visitors": 2361,
+      "reach_proxy_sessions": 24124,
+      "cpv": 127,
+      "vs_2025": 0.152,
+      "share_of_addressable": 0.0111,
+      "peak_day_unique": 1647,
+      "peak_hour_admissions": 461,
+      "gate_capacity_multiple_vs_2025": 1.15
+    },
+    "bridge": {
+      "start_2025": 2050,
+      "ideas": [
+        {
+          "idea": "1. Club & community partnerships",
+          "incremental_attended": 350,
+          "incremental_spend": 59000
+        },
+        {
+          "idea": "2. 'Bring your squad' referral loop",
+          "incremental_attended": 211,
+          "incremental_spend": 31000
+        },
+        {
+          "idea": "3. Ambassadors paid per verified attendee",
+          "incremental_attended": 77,
+          "incremental_spend": 13000
+        },
+        {
+          "idea": "4. Show-up engine",
+          "incremental_attended": 0,
+          "incremental_spend": 10000
+        },
+        {
+          "idea": "5. Bengaluru fest-circuit & WhatsApp test",
+          "incremental_attended": 0,
+          "incremental_spend": 15000
+        }
+      ],
+      "cuts_and_holds": [
+        {
+          "item": "Paid Social",
+          "incremental_attended": -230,
+          "incremental_spend": -63000
+        },
+        {
+          "item": "Creator Partners",
+          "incremental_attended": -116,
+          "incremental_spend": -39000
+        },
+        {
+          "item": "Organic Search",
+          "incremental_attended": 0,
+          "incremental_spend": 0
+        }
+      ],
+      "walk_in_change": 19,
+      "end": 2361
+    },
+    "channels": [
+      {
+        "campaign_id": "C01",
+        "campaign": "Campus Ambassadors",
+        "spend_2025": 42000,
+        "spend": 55000,
+        "scale": 1.31,
+        "people": 719,
+        "registered": 623,
+        "confirmed": 575,
+        "show_rate": 0.812,
+        "attended": 467,
+        "attended_no_uplift": 467.32026143790847,
+        "attended_2025": 390,
+        "cpv": 118
+      },
+      {
+        "campaign_id": "C02",
+        "campaign": "Paid Social",
+        "spend_2025": 93000,
+        "spend": 30000,
+        "scale": 0.32,
+        "people": 310,
+        "registered": 219,
+        "confirmed": 187,
+        "show_rate": 0.586,
+        "attended": 110,
+        "attended_no_uplift": 109.6774193548387,
+        "attended_2025": 340,
+        "cpv": 274
+      },
+      {
+        "campaign_id": "C03",
+        "campaign": "Creator Partners",
+        "spend_2025": 59000,
+        "spend": 20000,
+        "scale": 0.34,
+        "people": 166,
+        "registered": 119,
+        "confirmed": 98,
+        "show_rate": 0.603,
+        "attended": 59,
+        "attended_no_uplift": 59.32203389830509,
+        "attended_2025": 175,
+        "cpv": 337
+      },
+      {
+        "campaign_id": "C04",
+        "campaign": "College Partnerships",
+        "spend_2025": 31000,
+        "spend": 80000,
+        "scale": 2.58,
+        "people": 875,
+        "registered": 788,
+        "confirmed": 735,
+        "show_rate": 0.917,
+        "attended": 674,
+        "attended_no_uplift": 673.960612691466,
+        "attended_2025": 385,
+        "cpv": 119
+      },
+      {
+        "campaign_id": "C05",
+        "campaign": "Student Referrals",
+        "spend_2025": 19000,
+        "spend": 50000,
+        "scale": 2.63,
+        "people": 724,
+        "registered": 618,
+        "confirmed": 565,
+        "show_rate": 0.859,
+        "attended": 486,
+        "attended_no_uplift": 485.86572438162545,
+        "attended_2025": 275,
+        "cpv": 103
+      },
+      {
+        "campaign_id": "C06",
+        "campaign": "Organic Search",
+        "spend_2025": 14000,
+        "spend": 14000,
+        "scale": 1.0,
+        "people": 290,
+        "registered": 250,
+        "confirmed": 225,
+        "show_rate": 0.867,
+        "attended": 195,
+        "attended_no_uplift": 194.99999999999997,
+        "attended_2025": 195,
+        "cpv": 72
+      },
+      {
+        "campaign_id": "C07",
+        "campaign": "Community Groups",
+        "spend_2025": 16000,
+        "spend": 26000,
+        "scale": 1.62,
+        "people": 342,
+        "registered": 274,
+        "confirmed": 253,
+        "show_rate": 0.892,
+        "attended": 226,
+        "attended_no_uplift": 225.78947368421052,
+        "attended_2025": 165,
+        "cpv": 115
+      },
+      {
+        "campaign_id": "SHOW",
+        "campaign": "Show-up engine (reminders, reconfirm, group check-in)",
+        "spend": 10000,
+        "people": 0,
+        "registered": 0,
+        "confirmed": 0,
+        "attended": 0,
+        "attended_no_uplift": 0,
+        "cpv": null
+      },
+      {
+        "campaign_id": "NEW",
+        "campaign": "New: Bengaluru fest circuit / WhatsApp groups (test)",
+        "spend": 15000,
+        "people": 0,
+        "registered": 0,
+        "confirmed": 0,
+        "attended": 0,
+        "attended_no_uplift": 0,
+        "cpv": null,
+        "note": "test budget, no yield assumed"
+      }
+    ]
+  },
+  "stretch": {
+    "totals": {
+      "spend": 420000,
+      "people": 4625,
+      "registered": 3851,
+      "confirmed": 3545,
+      "attended": 3079,
+      "walk_ins": 200,
+      "visitors": 3279,
+      "reach_proxy_sessions": 32567,
+      "cpv": 128,
+      "vs_2025": 0.599,
+      "share_of_addressable": 0.0154,
+      "peak_day_unique": 2287,
+      "peak_hour_admissions": 640,
+      "gate_capacity_multiple_vs_2025": 1.6
+    },
+    "bridge": {
+      "start_2025": 2050,
+      "ideas": [
+        {
+          "idea": "1. Club & community partnerships",
+          "incremental_attended": 480,
+          "incremental_spend": 94000
+        },
+        {
+          "idea": "2. 'Bring your squad' referral loop",
+          "incremental_attended": 286,
+          "incremental_spend": 51000
+        },
+        {
+          "idea": "3. Ambassadors paid per verified attendee",
+          "incremental_attended": 152,
+          "incremental_spend": 28000
+        },
+        {
+          "idea": "4. Show-up engine",
+          "incremental_attended": 133,
+          "incremental_spend": 15000
+        },
+        {
+          "idea": "5. Bengaluru fest-circuit & WhatsApp test",
+          "incremental_attended": 449,
+          "incremental_spend": 60000
+        }
+      ],
+      "cuts_and_holds": [
+        {
+          "item": "Paid Social",
+          "incremental_attended": -230,
+          "incremental_spend": -63000
+        },
+        {
+          "item": "Creator Partners",
+          "incremental_attended": -116,
+          "incremental_spend": -39000
+        },
+        {
+          "item": "Organic Search",
+          "incremental_attended": 0,
+          "incremental_spend": 0
+        }
+      ],
+      "walk_in_change": 75,
+      "end": 3279
+    },
+    "channels": [
+      {
+        "campaign_id": "C01",
+        "campaign": "Campus Ambassadors",
+        "spend_2025": 42000,
+        "spend": 70000,
+        "scale": 1.67,
+        "people": 833,
+        "registered": 722,
+        "confirmed": 667,
+        "show_rate": 0.863,
+        "attended": 575,
+        "attended_no_uplift": 541.6666666666667,
+        "attended_2025": 390,
+        "cpv": 122
+      },
+      {
+        "campaign_id": "C02",
+        "campaign": "Paid Social",
+        "spend_2025": 93000,
+        "spend": 30000,
+        "scale": 0.32,
+        "people": 310,
+        "registered": 219,
+        "confirmed": 187,
+        "show_rate": 0.636,
+        "attended": 119,
+        "attended_no_uplift": 109.6774193548387,
+        "attended_2025": 340,
+        "cpv": 252
+      },
+      {
+        "campaign_id": "C03",
+        "campaign": "Creator Partners",
+        "spend_2025": 59000,
+        "spend": 20000,
+        "scale": 0.34,
+        "people": 166,
+        "registered": 119,
+        "confirmed": 98,
+        "show_rate": 0.653,
+        "attended": 64,
+        "attended_no_uplift": 59.32203389830509,
+        "attended_2025": 175,
+        "cpv": 311
+      },
+      {
+        "campaign_id": "C04",
+        "campaign": "College Partnerships",
+        "spend_2025": 31000,
+        "spend": 105000,
+        "scale": 3.39,
+        "people": 987,
+        "registered": 888,
+        "confirmed": 829,
+        "show_rate": 0.95,
+        "attended": 787,
+        "attended_no_uplift": 759.8684210526316,
+        "attended_2025": 385,
+        "cpv": 133
+      },
+      {
+        "campaign_id": "C05",
+        "campaign": "Student Referrals",
+        "spend_2025": 19000,
+        "spend": 70000,
+        "scale": 3.68,
+        "people": 837,
+        "registered": 714,
+        "confirmed": 653,
+        "show_rate": 0.909,
+        "attended": 594,
+        "attended_no_uplift": 561.2244897959183,
+        "attended_2025": 275,
+        "cpv": 118
+      },
+      {
+        "campaign_id": "C06",
+        "campaign": "Organic Search",
+        "spend_2025": 14000,
+        "spend": 14000,
+        "scale": 1.0,
+        "people": 290,
+        "registered": 250,
+        "confirmed": 225,
+        "show_rate": 0.917,
+        "attended": 206,
+        "attended_no_uplift": 194.99999999999997,
+        "attended_2025": 195,
+        "cpv": 68
+      },
+      {
+        "campaign_id": "C07",
+        "campaign": "Community Groups",
+        "spend_2025": 16000,
+        "spend": 36000,
+        "scale": 2.25,
+        "people": 409,
+        "registered": 327,
+        "confirmed": 303,
+        "show_rate": 0.942,
+        "attended": 285,
+        "attended_no_uplift": 270.0,
+        "attended_2025": 165,
+        "cpv": 126
+      },
+      {
+        "campaign_id": "SHOW",
+        "campaign": "Show-up engine (reminders, reconfirm, group check-in)",
+        "spend": 15000,
+        "people": 0,
+        "registered": 0,
+        "confirmed": 0,
+        "attended": 0,
+        "attended_no_uplift": 0,
+        "cpv": null
+      },
+      {
+        "campaign_id": "NEW",
+        "campaign": "New: Bengaluru fest circuit / WhatsApp groups (test)",
+        "spend": 60000,
+        "people": 793,
+        "registered": 612,
+        "confirmed": 583,
+        "attended": 449,
+        "attended_no_uplift": 448.9051094890511,
+        "cpv": 134
+      }
+    ]
+  },
+  "camp": {
+    "C01": {
+      "name": "Campus Ambassadors",
+      "show": 0.812,
+      "cpv": 108,
+      "spend": 42000,
+      "visitors": 390
+    },
+    "C02": {
+      "name": "Paid Social",
+      "show": 0.586,
+      "cpv": 274,
+      "spend": 93000,
+      "visitors": 340
+    },
+    "C03": {
+      "name": "Creator Partners",
+      "show": 0.603,
+      "cpv": 337,
+      "spend": 59000,
+      "visitors": 175
+    },
+    "C04": {
+      "name": "College Partnerships",
+      "show": 0.917,
+      "cpv": 81,
+      "spend": 31000,
+      "visitors": 385
+    },
+    "C05": {
+      "name": "Student Referrals",
+      "show": 0.859,
+      "cpv": 69,
+      "spend": 19000,
+      "visitors": 275
+    },
+    "C06": {
+      "name": "Organic Search",
+      "show": 0.867,
+      "cpv": 72,
+      "spend": 14000,
+      "visitors": 195
+    },
+    "C07": {
+      "name": "Community Groups",
+      "show": 0.892,
+      "cpv": 97,
+      "spend": 16000,
+      "visitors": 165
+    }
+  },
+  "backtest": {
+    "ps_cost_per_confirmed": 141,
+    "portfolio_cost_per_confirmed": 145,
+    "ps_brochure": 0.238,
+    "portfolio_brochure": 0.452,
+    "spent_after": 74800
+  },
+  "funnel_2025": {
+    "reach": 24645,
+    "people": 3500,
+    "registered": 2800,
+    "confirmed": 2500,
+    "attended": 1925,
+    "walk_ins": 125
+  }
+}

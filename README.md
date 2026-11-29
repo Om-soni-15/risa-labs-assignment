@@ -5,7 +5,7 @@
 
 | Deliverable | Where |
 |---|---|
-| 3-slide strategy (PDF) | [`docs/Growth_Strategy.pdf`](docs/Growth_Strategy.pdf) |
+| 3-slide strategy (PDF, plus editable PowerPoint) | [`docs/Growth_Strategy.pdf`](docs/Growth_Strategy.pdf) · [`docs/Growth_Strategy.pptx`](docs/Growth_Strategy.pptx) |
 | Working product (dashboard + campaign/task manager + AI copilot) | Live: _add your Streamlit Community Cloud URL here_ · code: `app.py`, `core/` |
 | README (research, assumptions, calculations, framework, setup, tools, limitations) | this file |
 
@@ -433,6 +433,9 @@ python scripts/plan_model.py     # docs/plan_model.md + .json
 ```bash
 python scripts/build_slides.py && node scripts/render_slides.js   # docs/Growth_Strategy.pdf (needs Playwright)
 ```
+```bash
+python scripts/deck_data.py && node scripts/build_pptx.js         # docs/Growth_Strategy.pptx (needs pptxgenjs)
+```
 
 ### Tests
 ```bash
@@ -505,6 +508,7 @@ core/copilot.py            Gemini agent: tools, system prompt, loop, model fallb
 scripts/baselines.py       2025 baseline report
 scripts/plan_model.py      next-edition base/stretch model + sensitivity
 scripts/build_slides.py    deck HTML from the model; scripts/render_slides.js → PDF
+scripts/build_pptx.js      editable PowerPoint version of the deck (from docs/deck_data.json)
 tests/                     metric reconciliation, point-in-time, copilot workflow, model fallback
 docs/                      deck PDF, baselines, model output, slide previews
 data/raw/                  original dataset (kept for chatbot testing)
