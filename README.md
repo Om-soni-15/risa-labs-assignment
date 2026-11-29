@@ -1,7 +1,7 @@
 # CampusFest Growth Center — Challenge A (Attendee Growth)
 
 A command center to run, monitor and optimise attendee acquisition for a college festival
-(**Bengaluru 2026** plan, built on the CampusFest 2025 attendee dataset). Python · Streamlit · SQLite · Gemini.
+(**Bengaluru next-edition** plan, built on the CampusFest 2025 attendee dataset). Python · Streamlit · SQLite · Gemini.
 
 | Module | What it does |
 |---|---|

@@ -97,7 +97,7 @@ def saved(msg):
 def sidebar():
     with st.sidebar:
         st.markdown("### 🎪 CampusFest Growth Center")
-        st.caption("Challenge A · Attendee growth · Bengaluru 2026 plan, run on 2025 data")
+        st.caption("Challenge A · Attendee growth · Bengaluru next-edition plan, run on 2025 data")
         st.session_state.setdefault("asof", MAX_DATE)
         asof = st.date_input("As-of date (end of day IST)", min_value=MIN_DATE, max_value=MAX_DATE, key="asof",
                              help="Every number is a point-in-time snapshot: nothing after this date is used.")
@@ -476,7 +476,7 @@ def page_execution(asof, assumptions):
             except actions.ValidationError as e:
                 st.error(str(e))
         with st.form("new_campaign", clear_on_submit=True):
-            st.markdown("**Launch a new campaign** (e.g. a Bengaluru 2026 test channel)")
+            st.markdown("**Launch a new campaign** (e.g. a Bengaluru fest-circuit test)")
             c1, c2, c3, c4 = st.columns(4)
             nm = c1.text_input("Name")
             ch = c2.text_input("Channel", "college_fest_circuit")
@@ -662,7 +662,7 @@ def page_data(asof, assumptions):
     st.title("📚 Data, definitions & method")
     st.markdown("""
 **Source:** CampusFest 2025 attendee dataset (synthetic, 12–13 Apr 2025, records 15 Jan–20 Apr). Used as the
-historical baseline for planning the **Bengaluru 2026** edition.
+historical baseline for planning the **next Bengaluru** edition.
 
 **Metric definitions** (all external people only; end-of-day IST snapshots; latest history version at the date):
 - *Identified people* — distinct external person IDs first seen ≤ date.  *Registered* — with a registration ≤ date.

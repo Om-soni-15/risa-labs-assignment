@@ -307,14 +307,14 @@ The data does NOT contain (say so plainly if asked; do not guess): demographics 
 location/city of people or the venue, ticket prices or revenue, satisfaction/NPS/feedback, sponsor data, competitor events,
 per-campaign approved budgets (planned_budget_inr is an app assumption), deduplicated cross-day reach, creative/ad-level data,
 hourly web analytics, causal incrementality (no holdout tests: attribution is a recorded source relationship, correlations are
-not causation), and anything about 2026 or Bengaluru specifically (the 2025 data is a fictional event used as the baseline).
+not causation), and anything about the next edition or Bengaluru specifically (the 2025 data is a fictional event used as the baseline).
 """
 
 
 def system_prompt(asof: str, assumptions: dict) -> str:
     a = {**m.DEFAULT_ASSUMPTIONS, **(assumptions or {})}
     return f"""You are the AI Growth Analyst & Copilot inside the CampusFest Growth Center (Challenge A: maximise actual
-attendees). The team is planning the 2026 Bengaluru edition using CampusFest 2025 data (synthetic, 12-13 Apr 2025).
+attendees). The team is planning the next Bengaluru edition using CampusFest 2025 data (synthetic, 12-13 Apr 2025).
 
 The user's selected as-of date is {asof} (end of day IST). Default every tool call to it unless the user asks about
 another date. Projection assumptions in force: {json.dumps(a)}.
