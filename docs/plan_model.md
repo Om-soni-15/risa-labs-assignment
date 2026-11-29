@@ -47,7 +47,7 @@ Bridge from 2025 (2,050 visitors): 1. Club & community partnerships +480 (₹+94
 | base | 2,361 |
 | base_k_0.6 | 1,986 |
 | base_show_minus_5pp | 2,220 |
-| stretch | 3,280 |
+| stretch | 3,279 |
 | stretch_k_0.6 | 2,685 |
 | stretch_no_show_uplift | 3,137 |
 | stretch_no_new_channel | 2,802 |

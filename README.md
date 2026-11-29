@@ -242,7 +242,7 @@ stretch +5 pp show-up lift): the mix shifts toward channels whose people registe
 | Base | 2,361 |
 | Base, diminishing returns k = 0.6 (instead of 0.3) | 1,986 |
 | Base, show rate −5 pp everywhere | 2,220 |
-| Stretch | 3,280 |
+| Stretch | 3,279 |
 | Stretch, k = 0.6 | 2,685 |
 | Stretch, no show-up uplift | 3,137 |
 | Stretch, new channel yields nothing | 2,802 |
@@ -355,7 +355,7 @@ attendee post-event, or cost per confirmed ÷ assumed show rate pre-event; cuts 
 
 ## 9. The AI Growth Analyst & Copilot
 
-`core/copilot.py` · Gemini (default `gemini-3.8-flash`) via the `google-genai` SDK, manual function-calling loop.
+`core/copilot.py` · Gemini (default `gemini-3.5-flash`, configurable; falls back to the newest available Flash model) via the `google-genai` SDK, manual function-calling loop.
 
 ### 9.1 Design principles
 1. **No data in the prompt, only tools.** The model gets the schema, definitions and known data gaps — never a data
@@ -420,7 +420,7 @@ loaded on the Data & method page.
 
 ### Deploy (Streamlit Community Cloud, free)
 1. share.streamlit.io → *Create app* → repo `Om-soni-15/risa-labs-assignment`, branch `main`, file `app.py`.
-2. *Advanced settings → Secrets*: `GEMINI_API_KEY = "AIza..."` (optional `GEMINI_MODEL = "gemini-3.8-flash"`).
+2. *Advanced settings → Secrets*: `GEMINI_API_KEY = "<your key>"` (optional `GEMINI_MODEL = "gemini-3.5-flash"`).
 3. Reviewers can also paste their own key in **AI Copilot → ⚙️ Model settings** (kept for the browser session only).
 
 ### Reproduce analysis and deck
@@ -465,7 +465,7 @@ nothing; edits and recommendation-to-task flow update analytics; the copilot con
 | Python 3, pandas, NumPy | open source | data cleaning, metrics, model |
 | SQLite | built-in | persistent app data, audit log |
 | Streamlit, Plotly | open source; Streamlit Community Cloud (free) | UI and hosting |
-| Google Gemini (`gemini-3.8-flash`) via Google AI Studio, `google-genai` SDK | free-tier API key | embedded copilot |
+| Google Gemini (`gemini-3.5-flash` by default) via Google AI Studio, `google-genai` SDK | free-tier API key | embedded copilot |
 | Playwright + Chromium | open source | browser tests, HTML → PDF deck |
 | pytest | open source | tests |
 | Claude Code (Anthropic) | AI coding assistant in a cloud session | pair-building the code, analysis and deck under my direction |

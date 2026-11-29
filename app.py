@@ -629,7 +629,7 @@ def explain_model_error(e: Exception) -> str:
                 "display name. Click 🔌 Test key to pick an available model automatically.")
     if "NOT_FOUND" in msg and "model" in msg.lower():
         return (f"⚠️ **Model `{gemini_model()}` was not found.** Change the model name under ⚙️ Model settings "
-                "(e.g. `gemini-3.8-flash`), or click 🔌 Test key to auto-pick an available model.")
+                "(e.g. `gemini-3.5-flash`), or click 🔌 Test key to auto-pick an available model.")
     return f"⚠️ Model call failed: `{type(e).__name__}: {msg[:400]}`"
 
 
