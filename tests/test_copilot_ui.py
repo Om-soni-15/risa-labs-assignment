@@ -88,3 +88,31 @@ def test_retired_model_falls_back(tmp_path):
     ans, trace = cp.run_turn(client, "gemini-2.5-flash", [], "Which campaign is worst? Create a task.", tb)
     assert tb.model_used == "gemini-3.8-flash" and client.models.used == "gemini-3.8-flash"
     assert [t["tool"] for t in trace] == ["get_campaign_metrics", "propose_task"]
+
+
+def test_model_name_normalisation():
+    assert cp.normalize_model_name("Gemini 3.5 Flash") == "gemini-3.5-flash"
+    assert cp.normalize_model_name(" models/gemini-3.8-flash ") == "gemini-3.8-flash"
+    assert cp.normalize_model_name('"gemini_3.5_flash"') == "gemini-3.5-flash"
+    assert cp.normalize_model_name("") == cp.DEFAULT_MODEL
+
+
+def test_bad_model_name_format_falls_back(tmp_path):
+    """The API's 'unexpected model name format' (400) is handled like a missing model."""
+    class BadFormat(RetiredModelClient):
+        class _Models(RetiredModelClient._Models):
+            def generate_content(self, model, contents, config):
+                if model == "my-weird-model":
+                    raise RuntimeError("400 INVALID_ARGUMENT. * GenerateContentRequest.model: unexpected model name format")
+                return super().generate_content(model, contents, config)
+
+        def __init__(self):
+            self.models = self._Models()
+
+    path = tmp_path / "t.db"
+    db.build_db(db_path=path)
+    tb = cp.ToolBox(db.connect(path), path, "2025-04-20")
+    client = BadFormat()
+    cp.run_turn(client, "my weird model", [], "Which campaign is worst? Create a task.", tb)
+    assert tb.model_used == "gemini-3.8-flash"
+    assert cp.list_generate_models(client)[0] == "gemini-3.9-flash-preview"  # newest first, all listed

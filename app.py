@@ -599,14 +599,17 @@ def explain_model_error(e: Exception) -> str:
     msg = str(e)
     if "API_KEY_INVALID" in msg or "API key not valid" in msg:
         return ("⚠️ **Google rejected the API key** (API_KEY_INVALID). Check under ⚙️ Model settings which key source is "
-                "in use. Then: (1) create a key at aistudio.google.com/apikey (Gemini keys start with `AIza` and are 39 "
-                "characters); (2) in Streamlit Secrets use exactly `GEMINI_API_KEY = \"AIza...\"` with no extra spaces; "
+                "in use. Then: (1) copy the full key from aistudio.google.com/apikey; (2) in Streamlit Secrets use exactly "
+                "`GEMINI_API_KEY = \"<your key>\"` with no extra spaces; "
                 "(3) clear the session-key field if you typed something there; (4) reboot the app after editing Secrets.")
     if "PERMISSION_DENIED" in msg or "SERVICE_DISABLED" in msg:
         return ("⚠️ **The key is valid but not allowed to use the Gemini API.** Enable the Generative Language API for "
                 "the key's Google Cloud project, or create a fresh key in Google AI Studio.")
     if "RESOURCE_EXHAUSTED" in msg or "429" in msg:
         return "⚠️ **Gemini rate limit / free-tier quota reached.** Wait a minute and retry, or switch to another model."
+    if "model name format" in msg.lower():
+        return (f"⚠️ **`{gemini_model()}` is not a valid model id.** Use the id form, e.g. `gemini-3.5-flash`, not the "
+                "display name. Click 🔌 Test key to pick an available model automatically.")
     if "NOT_FOUND" in msg and "model" in msg.lower():
         return (f"⚠️ **Model `{gemini_model()}` was not found.** Change the model name under ⚙️ Model settings "
                 "(e.g. `gemini-3.8-flash`), or click 🔌 Test key to auto-pick an available model.")
@@ -618,7 +621,7 @@ def gemini_model():
         mdl = st.secrets.get("GEMINI_MODEL")
     except Exception:  # noqa: BLE001
         mdl = None
-    return st.session_state.get("gemini_model") or mdl or cp.DEFAULT_MODEL
+    return cp.normalize_model_name(st.session_state.get("gemini_model") or mdl or cp.DEFAULT_MODEL)
 
 
 def page_copilot(asof, assumptions):
@@ -635,11 +638,15 @@ def page_copilot(asof, assumptions):
 
     key, source = gemini_key_with_source()
     with st.expander("⚙️ Model settings", expanded=not key or ss.get("key_error", False)):
-        ss.gemini_model = st.text_input("Gemini model", gemini_model())
+        typed = st.text_input("Gemini model id", gemini_model(),
+                              help="Use the model id, e.g. gemini-3.5-flash (display names are converted automatically).")
+        ss.gemini_model = cp.normalize_model_name(typed)
+        if typed.strip() != ss.gemini_model:
+            st.caption(f"Will call model id `{ss.gemini_model}`")
+        if ss.get("available_models"):
+            st.caption("Models this key can use: " + ", ".join(f"`{m_}`" for m_ in ss.available_models[:10]))
         if key:
             st.caption(f"Using key from **{source}**: `{mask_key(key)}`")
-            if not key.startswith("AIza"):
-                st.warning("This doesn't look like a Google AI Studio key (they start with `AIza`).")
         else:
             st.warning("No Gemini API key configured. Add `GEMINI_API_KEY` to Streamlit secrets / environment, "
                        "or paste a key for this browser session (not stored).")
@@ -659,6 +666,7 @@ def page_copilot(asof, assumptions):
                     r = client.models.generate_content(model=mdl, contents="Reply with the word OK.")
                 st.success(f"Key works with `{mdl}`: {(r.text or '').strip()[:40]}")
                 ss.key_error = False
+                ss.available_models = cp.list_generate_models(client)
             except Exception as e:  # noqa: BLE001
                 st.error(explain_model_error(e))
         if st.button("🧹 New conversation"):

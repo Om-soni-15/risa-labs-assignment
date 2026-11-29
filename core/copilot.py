@@ -392,9 +392,35 @@ def pick_available_model(client, preferred: str | None = None) -> str | None:
     return max(pool, key=_version) if pool else None
 
 
+def normalize_model_name(name: str | None) -> str:
+    """Turn what people type or paste (e.g. 'Gemini 3.5 Flash', 'models/gemini-3.5-flash ') into an API model id
+    ('gemini-3.5-flash'). The API rejects display names with 'unexpected model name format'."""
+    import re
+    s = (name or "").strip().strip('"').strip("'").strip()
+    s = s.removeprefix("models/").lower()
+    s = re.sub(r"[\s_]+", "-", s)
+    s = re.sub(r"-{2,}", "-", s).strip("-")
+    return s or DEFAULT_MODEL
+
+
+def list_generate_models(client) -> list[str]:
+    """Model ids this key can call with generateContent, newest first (empty list if listing fails)."""
+    try:
+        names = [m_.name.removeprefix("models/") for m_ in client.models.list()
+                 if not (getattr(m_, "supported_actions", None) or []) or "generateContent" in m_.supported_actions]
+    except Exception:  # noqa: BLE001
+        return []
+    return sorted(set(names), key=lambda n: (_version(n), "flash" in n, not any(x in n for x in _SKIP)), reverse=True)
+
+
 def _is_model_not_found(e: Exception) -> bool:
+    """True when the error is about the model itself (retired, unknown or badly formatted name), so a fallback
+    to an available model makes sense."""
     s = str(e)
-    return ("NOT_FOUND" in s or "404" in s) and ("model" in s.lower())
+    low = s.lower()
+    if ("NOT_FOUND" in s or "404" in s) and "model" in low:
+        return True
+    return "INVALID_ARGUMENT" in s and ("model name" in low or ".model" in low)
 
 
 def run_turn(client, model: str, history: list, user_text: str, tb: ToolBox) -> tuple[str, list]:
@@ -404,6 +430,7 @@ def run_turn(client, model: str, history: list, user_text: str, tb: ToolBox) -> 
     from google.genai import types
     cfg = dict(system_instruction=system_prompt(tb.asof, tb.assumptions), tools=_gemini_tools(),
                automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True))
+    model = normalize_model_name(model)
     if _version(model) < (3, 0):
         cfg["temperature"] = 0.2  # Gemini 3+ models are tuned for their default temperature
     config = types.GenerateContentConfig(**cfg)
