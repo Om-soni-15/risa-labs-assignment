@@ -16,12 +16,16 @@ Definitions (aligned with the dataset Field guide):
 """
 from __future__ import annotations
 
+import os
+
 import sqlite3
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
 import numpy as np
 import pandas as pd
+
+_LOADED_MTIME = os.path.getmtime(__file__)  # lets app.py detect a stale in-memory copy after a deploy
 
 UNATTRIBUTED = "UNATTRIBUTED"
 

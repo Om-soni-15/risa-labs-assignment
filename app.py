@@ -11,7 +11,24 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
+import importlib
+
 from core import actions, copilot as cp, db, metrics as m
+
+
+def _reload_if_changed(mod):
+    """Streamlit Cloud re-runs app.py after a git pull but keeps already-imported modules in memory.
+    Reload a core module when its file on disk is newer than the copy that was loaded."""
+    try:
+        if getattr(mod, "_LOADED_MTIME", None) != os.path.getmtime(mod.__file__):
+            mod = importlib.reload(mod)
+    except Exception:  # noqa: BLE001
+        pass
+    return mod
+
+
+# dependency order: db -> metrics -> actions -> copilot
+db, m, actions, cp = (_reload_if_changed(x) for x in (db, m, actions, cp))
 
 st.set_page_config(page_title="CampusFest Growth Center", page_icon="🎪", layout="wide")
 

@@ -7,11 +7,15 @@ Source cleaning rules (from the dataset's Read me / Field guide):
 """
 from __future__ import annotations
 
+import os
+
 import sqlite3
 from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
+
+_LOADED_MTIME = os.path.getmtime(__file__)  # lets app.py detect a stale in-memory copy after a deploy
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_XLSX = ROOT / "data" / "raw" / "attendee_dataset.xlsx"

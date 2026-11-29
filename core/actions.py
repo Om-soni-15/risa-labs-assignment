@@ -2,12 +2,16 @@
 The audit_log max id doubles as the data version that invalidates analytics caches."""
 from __future__ import annotations
 
+import os
+
 import sqlite3
 from datetime import date, datetime
 
 import pandas as pd
 
 from . import db
+
+_LOADED_MTIME = os.path.getmtime(__file__)  # lets app.py detect a stale in-memory copy after a deploy
 
 TASK_STATUSES = ["todo", "in_progress", "blocked", "done"]
 PRIORITIES = ["high", "medium", "low"]

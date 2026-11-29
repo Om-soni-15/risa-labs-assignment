@@ -24,6 +24,8 @@ import pandas as pd
 
 from . import actions, db, metrics as m
 
+_LOADED_MTIME = os.path.getmtime(__file__)  # lets app.py detect a stale in-memory copy after a deploy
+
 DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 _SKIP = ("lite", "preview", "exp", "tts", "image", "live", "audio", "embedding", "thinking")
 MAX_STEPS = 10
