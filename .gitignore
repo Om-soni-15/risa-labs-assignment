@@ -1,0 +1,6 @@
+data/campusfest.db
+data/uploaded.xlsx
+.streamlit/secrets.toml
+__pycache__/
+.pytest_cache/
+*.pyc
